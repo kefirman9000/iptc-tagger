@@ -1066,6 +1066,13 @@ class SettingsDialog(QDialog):
                                 "photos straight away, as is (no offer to fix problems first). Then, once the photos\n"
                                 "show up on Shutterstock's Submit page, click CSV there and choose it.")
         f_sites.addRow("", self.ss_auto)
+        self.ss_ext = QCheckBox("...and let the Vector Studio browser extension apply it on Shutterstock")
+        self.ss_ext.setChecked(bool(settings.get("shutterstock_csv_extension", True)))
+        self.ss_ext.setToolTip("The CSV is handed to the Vector Studio for Dreamstime & Shutterstock extension (Firefox).\n"
+                               "About 5 minutes after the upload, once the photos are on Shutterstock's Submit page, it\n"
+                               "presses Shutterstock's own CSV button with it. Needs Vector Studio open and connected to\n"
+                               "the extension. Submitting the photos for review stays your click.")
+        f_sites.addRow("", self.ss_ext)
         self.p5_auto = QCheckBox("After uploading to Pond5, make its CSV by itself")
         self.p5_auto.setChecked(bool(settings.get("pond5_csv_auto", True)))
         self.p5_auto.setToolTip("When an upload to Pond5 finishes, the Pond5 CSV is saved next to the photos straight\n"
@@ -1367,7 +1374,7 @@ class SettingsDialog(QDialog):
                  stock_sites=[k for k, cb in self.site_boxes.items() if cb.isChecked()],
                  stock_sites_from_stockup=self.sites_from_su.isChecked(),
                  shutterstock_text=self.ss_text.currentData() or "title",
-                 dreamstime_csv_auto=self.dt_auto.isChecked(), shutterstock_csv_auto=self.ss_auto.isChecked(),
+                 dreamstime_csv_auto=self.dt_auto.isChecked(), shutterstock_csv_auto=self.ss_auto.isChecked(), shutterstock_csv_extension=self.ss_ext.isChecked(),
                  pond5_csv_auto=self.p5_auto.isChecked(), pond5_price=self.p5_price.value(),
                  pond5_price_by_pond5=self.p5_by_pond5.isChecked(), dreamstime_tidy_csv=self.dt_tidy.isChecked(),
                  keyword_order=self.kw_order.isChecked(), brand_alternates=self.brand_alts.isChecked(),

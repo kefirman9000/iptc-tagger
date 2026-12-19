@@ -41,7 +41,7 @@ APP_NAME = "IPTC Tagger"
 FROZEN = bool(getattr(sys, "frozen", False))
 RESOURCE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 APP_DIR = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__))
-APP_VERSION = "2026.11.26.1"
+APP_VERSION = "2026.12.18.1"
 JPEG_EXTS = {".jpg", ".jpeg", ".jpe", ".jfif"}
 # camera RAW files: titles and keywords go into the Lightroom sidecar next to them (photo.xmp), never the RAW.
 # DNG is left out: Lightroom ignores sidecars for DNG and keeps its metadata inside the file itself.
@@ -388,6 +388,36 @@ def merge_keywords(existing, new) -> list[str]:
 
 # --------------------------------------------------------------------------- settings
 
+def csv_inbox_dir(site: str = "shutterstock") -> str:
+    """The shared inbox the Vector Studio browser extension reads: a CSV dropped here (as a small ticket naming the
+    CSV and the files it covers) is applied on the site's own page once the files have shown up there.
+    It sits next to the apps' settings folders, e.g. %APPDATA%\\Stock CSV inbox\\shutterstock."""
+    return os.path.join(os.path.dirname(config_dir()), "Stock CSV inbox", site)
+
+
+def queue_csv_for_extension(site: str, csv_path: str, files, source: str = "IPTC Tagger") -> str:
+    """Drop a ticket for a CSV in the shared inbox. files: the file names uploaded to the site. Returns the ticket
+    path ('' if it couldn't be written)."""
+    import json as _json
+    import time as _time
+    if not csv_path or not os.path.isfile(csv_path):
+        return ""
+    d = csv_inbox_dir(site)
+    try:
+        os.makedirs(d, exist_ok=True)
+        stamp = f"{int(_time.time() * 1000)}"
+        path = os.path.join(d, f"{stamp}.json")
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            _json.dump({"csv": os.path.abspath(csv_path), "files": sorted({os.path.basename(x) for x in files or []}),
+                        "uploaded_at": _time.time(), "source": source}, f, indent=1)
+        os.replace(tmp, path)
+        return path
+    except OSError as e:
+        debug(f"CSV inbox: couldn't write the ticket: {e}", always=True)
+        return ""
+
+
 def config_dir() -> str:
     if sys.platform == "darwin":
         base = os.path.expanduser("~/Library/Application Support")
@@ -444,6 +474,8 @@ DEFAULT_SETTINGS = {
     "strip_develop": True,    # saving a JPEG takes out Lightroom's develop settings (XMP-crs), AI masks included
     "dreamstime_csv_auto": True,
     "shutterstock_csv_auto": True,   # after uploading to Shutterstock, make its CSV by itself (as is, no questions)
+    "shutterstock_csv_extension": True,   # ...and hand it to the Vector Studio browser extension, which applies it on
+                                          # Shutterstock's Submit page once the photos are there
     "dreamstime_tidy_csv": True,   # Dreamstime's fixes go into its CSV only; the photos keep the full text   # after uploading to Dreamstime, send its CSV by itself once the photos are in
     "shutterstock_text": "title",  # Shutterstock's one text column gets: title / description
     "stockup_path": "",       # StockUp.app / StockUp.exe / stockup.py ("" = look in the usual places)

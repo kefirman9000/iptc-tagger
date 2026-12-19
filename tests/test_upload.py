@@ -8,6 +8,7 @@ import time
 import pytest
 from PIL import Image
 
+import tagger_core as core
 import uploader as up
 from ftp_server import FTPTestServer, make_cert
 from test_window import qapp, window  # noqa: F401  (the real window, offscreen)
@@ -229,6 +230,11 @@ def test_upload_window_end_to_end(window, make_photos, servers, monkeypatch):
     assert w.btn_ss_csv.isVisibleTo(w)
     made = [f for f in os.listdir(os.path.dirname(paths[0])) if f.startswith("shutterstock_") and f.endswith(".csv")]
     assert len(made) == 1 and made[0] in w.next_steps.text()                 # the Shutterstock CSV, made by itself
+    inbox = core.csv_inbox_dir("shutterstock")                               # ...and handed to the browser extension
+    tickets = [json.load(open(os.path.join(inbox, n), encoding="utf-8")) for n in os.listdir(inbox) if n.endswith(".json")]
+    assert len(tickets) == 1 and os.path.basename(tickets[0]["csv"]) == made[0]
+    assert sorted(tickets[0]["files"]) == sorted(os.path.basename(p) for p in paths)
+    assert "extension" in w.next_steps.text()
     w.close()
 
 

@@ -777,11 +777,17 @@ class UploadWindow(QDialog):
         if not sent:
             return
         auto_dt = "dreamstime" in sent and self.win.auto_send_dreamstime_csv(self.photos)
-        auto_ss = ""
+        auto_ss = ss_ticket = ""
         if "shutterstock" in sent and self.win.settings.get("shutterstock_csv_auto", True):
             auto_ss = self.win.make_shutterstock_csv(self.photos, auto=True)
             if auto_ss:
                 self.log.appendPlainText(f"Made the Shutterstock CSV: {auto_ss}")
+                if self.win.settings.get("shutterstock_csv_extension", True):
+                    names = [os.path.basename(p) for p in self.assigned("shutterstock")]
+                    ss_ticket = core.queue_csv_for_extension("shutterstock", auto_ss, names)
+                    if ss_ticket:
+                        self.log.appendPlainText("Handed the CSV to the Vector Studio browser extension: it applies it on "
+                                                 "Shutterstock's Submit page once the photos show up there.")
         auto_p5 = ""
         if "pond5" in sent and self.win.settings.get("pond5_csv_auto", True):
             p5_photos = [p for p in self.photos if p.path in self.assigned("pond5")]
@@ -793,6 +799,11 @@ class UploadWindow(QDialog):
             if n == "dreamstime" and auto_dt:
                 return ("The Dreamstime CSV is sent by itself as soon as Dreamstime has taken the photos into its "
                         "Unfinished section (checked every 2 minutes). Keep IPTC Tagger open until then.")
+            if n == "shutterstock" and auto_ss and ss_ticket:
+                return (f"The CSV is made: <b>{os.path.basename(auto_ss)}</b>, next to the photos, and handed to the "
+                        "Vector Studio browser extension. In about 5 minutes, once the photos show up on Shutterstock's "
+                        "Submit page, it applies the CSV there by itself (keep Vector Studio and Firefox open). "
+                        "Or click CSV there yourself and choose the file.")
             if n == "shutterstock" and auto_ss:
                 return (f"The CSV is made: <b>{os.path.basename(auto_ss)}</b>, next to the photos. Wait until the "
                         "photos show up on Shutterstock's Submit page (a few minutes), then click CSV there and "

@@ -1,5 +1,13 @@
 # What's new
 
+## 2026.12.18.1
+
+- **Shutterstock CSV applied for you.** After an upload to Shutterstock, the CSV IPTC Tagger makes is now also handed to the *Vector Studio for Dreamstime & Shutterstock* Firefox extension.
+  - About 5 minutes later, once the photos show up on Shutterstock's Submit page, the extension presses Shutterstock's own **Upload CSV** button with it and reads the result. Photos that weren't there yet are tried again 10 minutes later.
+  - It needs Vector Studio open and connected to the extension (version 1.5.0 or later).
+  - Submitting the photos for review is still your click.
+  - Turn it off in Settings → Stock sites: *...and let the Vector Studio browser extension apply it on Shutterstock*.
+
 ## 2026.11.26.1
 
 - **Pond5 CSV titles no longer have the place and date.** Every title in the Pond5 CSV is now just the subject (*Box of Cereal on a Supermarket Shelf*), even when the full one would fit in 80 characters. The place and date are still in the description and the city, region and country columns, and the editorial column still marks editorial photos. Your photos and the other sites keep the full title.
